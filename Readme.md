@@ -382,7 +382,7 @@ public required IReadOnlyList<string> Bar { get; set; }
 // $ ./myapp --foo <value...> --bar <value...>
 ```
 
-Finally, options can also be configured to rely on an environment variable for fallback, which is useful for required inputs that the user may not want to specify every time:
+Finally, options can also be configured to rely on environment variables for fallback, which is useful for required inputs that the user may not want to specify every time:
 
 ```csharp
 // If the value is not provided from the command line, it will be read
