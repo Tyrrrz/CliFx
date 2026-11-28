@@ -57,7 +57,7 @@ internal static class CommandCompiler
         var initialCompilation = CSharpCompilation.Create(
             "CliFxTests_DynamicAssembly_" + Guid.NewGuid(),
             [syntaxTree],
-            Net100
+            Net110
                 .References.All.Append(
                     MetadataReference.CreateFromFile(typeof(ICommand).Assembly.Location)
                 )

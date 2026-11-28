@@ -5,7 +5,7 @@
 
   <ItemGroup>
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
-    <PackageVersion Include="Basic.Reference.Assemblies.Net100" Version="1.8.13" />
+    <PackageVersion Include="Basic.Reference.Assemblies.Net110" Version="1.8.13" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="Binternal" Version="1.0.3" />
     <PackageVersion Include="clipr" Version="1.6.1" />
