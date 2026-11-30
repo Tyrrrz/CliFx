@@ -43,7 +43,9 @@ It provides a model for expressing command interactions through classes and prop
 
 ## Screenshots
 
-![help screen](.assets/help-screen.png)
+| Help screen |
+| :---: |
+| ![Help screen](.assets/help-screen.png) |
 
 ## Usage
 
