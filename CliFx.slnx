@@ -9,7 +9,6 @@
   </Folder>
 
   <Project Path="CliFx/CliFx.csproj" />
-  <Project Path="CliFx.Benchmarks/CliFx.Benchmarks.csproj" />
   <Project Path="CliFx.Demo/CliFx.Demo.csproj" />
   <Project Path="CliFx.Generators/CliFx.Generators.csproj" />
   <Project Path="CliFx.Tests.Dummy/CliFx.Tests.Dummy.csproj" />
