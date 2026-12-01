@@ -16,14 +16,8 @@
     <PackageReference Include="CSharpier.MsBuild" PrivateAssets="all" />
     <!-- Needs to be pinned to lowest supported version for compatibility with older SDKs -->
     <PackageReference
-      Include="Microsoft.CodeAnalysis"
-      VersionOverride="4.11.0"
-      PrivateAssets="all"
-    />
-    <!-- Needs to be pinned to lowest supported version for compatibility with older SDKs -->
-    <PackageReference
       Include="Microsoft.CodeAnalysis.CSharp"
-      VersionOverride="4.11.0"
+      VersionOverride="5.12.0"
       PrivateAssets="all"
     />
     <PackageReference Include="PolyShim" PrivateAssets="all" />

@@ -63,18 +63,16 @@ internal partial record CommandOptionSymbol
         if (attribute is null)
             return null;
 
-        var name =
-            attribute
-                .ConstructorArguments.Where(a => a.Type?.SpecialType == SpecialType.System_String)
-                .Select(a => a.Value as string)
-                .FirstOrDefault()
+        var name = attribute
+            .ConstructorArguments.Where(a => a.Type?.SpecialType == SpecialType.System_String)
+            .Select(a => a.Value as string)
+            .FirstOrDefault()
             ?? attribute.NamedArguments.FirstOrDefault(a => a.Key == "Name").Value.Value as string;
 
-        var shortName =
-            attribute
-                .ConstructorArguments.Where(a => a.Type?.SpecialType == SpecialType.System_Char)
-                .Select(a => a.Value as char?)
-                .FirstOrDefault()
+        var shortName = attribute
+            .ConstructorArguments.Where(a => a.Type?.SpecialType == SpecialType.System_Char)
+            .Select(a => a.Value as char?)
+            .FirstOrDefault()
             ?? attribute.NamedArguments.FirstOrDefault(a => a.Key == "ShortName").Value.Value
                 as char?;
 

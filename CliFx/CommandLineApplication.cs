@@ -73,16 +73,15 @@ public class CommandLineApplication(
         }
 
         // Try to find the command that matches the input
-        var command =
-            (
-                !string.IsNullOrWhiteSpace(commandLine.CommandName)
-                    // If the command name is specified, try to find the command by name.
-                    // This should always succeed, because the input parsing relies on
-                    // the list of available command names.
-                    ? root.TryFindCommand(commandLine.CommandName)
-                    // Otherwise, try to find the default command
-                    : root.TryFindDefaultCommand()
-            )
+        var command = (
+            !string.IsNullOrWhiteSpace(commandLine.CommandName)
+                // If the command name is specified, try to find the command by name.
+                // This should always succeed, because the input parsing relies on
+                // the list of available command names.
+                ? root.TryFindCommand(commandLine.CommandName)
+                // Otherwise, try to find the default command
+                : root.TryFindDefaultCommand()
+        )
             ??
             // If a valid command was not found, use the fallback default command
             FallbackDefaultCommand.Descriptor;
