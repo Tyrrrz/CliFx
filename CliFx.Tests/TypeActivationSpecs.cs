@@ -5,14 +5,12 @@ using AwesomeAssertions;
 using CliFx.Infrastructure;
 using CliFx.Tests.Utils;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace CliFx.Tests;
 
-public class TypeActivationSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
+public class TypeActivationSpecs : SpecsBase
 {
-    [Fact]
+    [Test]
     public async Task I_can_use_the_default_type_instantiator_to_initialize_types_through_parameterless_constructors()
     {
         // Arrange
@@ -47,7 +45,7 @@ public class TypeActivationSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
         stdOut.Trim().Should().Be("foo");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_use_the_default_type_instantiator_and_get_an_error_if_the_requested_type_does_not_have_a_parameterless_constructor()
     {
         // Arrange
@@ -80,7 +78,7 @@ public class TypeActivationSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
         stdErr.Should().Contain("Failed to create an instance of type");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_use_a_custom_type_instantiator_to_initialize_types_using_a_delegate()
     {
         // Arrange
@@ -106,7 +104,7 @@ public class TypeActivationSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
                 )
             )
             .UseConsole(FakeConsole)
-            .UseTypeInstantiator(type => Activator.CreateInstance(type, "Hello world")!)
+            .UseTypeInstantiator(type => Activator.CreateInstance(type, "Hello world"))
             .Build();
 
         // Act
@@ -119,7 +117,7 @@ public class TypeActivationSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
         stdOut.Trim().Should().Be("Hello world");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_use_a_custom_type_instantiator_to_initialize_types_using_a_service_provider()
     {
         // Arrange
@@ -153,7 +151,7 @@ public class TypeActivationSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
                 {
                     services.AddSingleton(
                         command.Type,
-                        Activator.CreateInstance(command.Type, "Hello world")!
+                        Activator.CreateInstance(command.Type, "Hello world")
                     );
                 }
 
@@ -171,7 +169,7 @@ public class TypeActivationSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
         stdOut.Trim().Should().Be("Hello world");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_use_a_custom_type_instantiator_and_get_an_error_if_the_requested_type_cannot_be_initialized()
     {
         // Arrange
@@ -193,7 +191,7 @@ public class TypeActivationSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
                 )
             )
             .UseConsole(FakeConsole)
-            .UseTypeInstantiator((Type _) => null!)
+            .UseTypeInstantiator((Type _) => null)
             .Build();
 
         // Act

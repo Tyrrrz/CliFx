@@ -3,14 +3,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace CliFx.Tests;
 
-public class ErrorReportingSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
+public class ErrorReportingSpecs : SpecsBase
 {
-    [Fact]
+    [Test]
     public async Task I_can_throw_an_exception_in_a_command_to_report_an_error_with_a_stacktrace()
     {
         // Arrange
@@ -46,7 +44,7 @@ public class ErrorReportingSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
             .ContainAllInOrder("System.Exception", "Something went wrong", "at", "CliFx.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_throw_an_exception_with_an_inner_exception_in_a_command_to_report_an_error_with_a_stacktrace()
     {
         // Arrange
@@ -89,7 +87,7 @@ public class ErrorReportingSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_throw_an_exception_in_a_command_to_report_an_error_and_exit_with_the_specified_code()
     {
         // Arrange
@@ -123,7 +121,7 @@ public class ErrorReportingSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
         stdErr.Trim().Should().Be("Something went wrong");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_throw_an_exception_without_a_message_in_a_command_to_report_an_error_with_a_stacktrace()
     {
         // Arrange
@@ -157,7 +155,7 @@ public class ErrorReportingSpecs(ITestOutputHelper testOutput) : SpecsBase(testO
         stdErr.Should().ContainAllInOrder("CliFx.CommandException", "at", "CliFx.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_throw_an_exception_in_a_command_to_report_an_error_and_show_help()
     {
         // Arrange

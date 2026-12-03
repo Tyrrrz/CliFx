@@ -4,13 +4,12 @@ using AwesomeAssertions;
 using CliFx.Binding;
 using CliFx.Generators;
 using CliFx.Tests.Utils;
-using Xunit;
 
 namespace CliFx.Tests;
 
 public partial class BindingSpecs
 {
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_an_option_with_an_invalid_name_and_get_an_error()
     {
         // Act
@@ -35,7 +34,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandOptionMustHaveValidName.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_an_option_with_an_invalid_short_name_and_get_an_error()
     {
         // Act
@@ -60,7 +59,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandOptionMustHaveValidShortName.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_an_option_without_a_name_or_short_name_and_get_an_error()
     {
         // Act
@@ -85,7 +84,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandOptionMustHaveNameOrShortName.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_bind_an_option_that_shadows_the_built_in_help_option_and_the_help_option_is_not_auto_generated()
     {
         // Arrange
@@ -118,7 +117,7 @@ public partial class BindingSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public void I_can_bind_an_option_that_shadows_the_built_in_version_option_and_the_version_option_is_not_auto_generated()
     {
         // Arrange
@@ -151,7 +150,7 @@ public partial class BindingSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_an_option_that_shadows_the_built_in_help_option_and_get_a_warning()
     {
         // Act
@@ -179,7 +178,7 @@ public partial class BindingSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_an_option_that_shadows_the_built_in_version_option_and_get_a_warning()
     {
         // Act
@@ -207,7 +206,7 @@ public partial class BindingSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_implement_the_help_option_without_an_input_binding_and_get_an_error()
     {
         // Act
@@ -231,7 +230,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandHelpOptionPropertyMustBeBound.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_implement_the_version_option_without_an_input_binding_and_get_an_error()
     {
         // Act
@@ -255,7 +254,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandVersionOptionPropertyMustBeBound.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_two_options_with_the_same_name_and_get_an_error()
     {
         // Act
@@ -283,7 +282,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandOptionMustHaveUniqueName.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_two_options_with_the_same_short_name_and_get_an_error()
     {
         // Act

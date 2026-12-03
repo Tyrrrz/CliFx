@@ -8,17 +8,14 @@
     <PackageVersion Include="Basic.Reference.Assemblies.Net110" Version="1.8.15" />
     <PackageVersion Include="Binternal" Version="1.0.3" />
     <PackageVersion Include="CliWrap" Version="3.10.5" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="CSharpier.MsBuild" Version="1.4.2" />
     <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.5" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="PolyShim" Version="2.17.0" />
     <PackageVersion Include="PowerKit" Version="2.5.0" />
     <PackageVersion Include="Snek" Version="2.0.1" />
     <PackageVersion Include="System.Threading.Tasks.Extensions" Version="4.6.3" />
-    <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="TUnit" Version="1.90.2" />
   </ItemGroup>
 </Project>

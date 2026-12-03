@@ -2,14 +2,12 @@
 using System.Threading.Tasks;
 using AwesomeAssertions;
 using CliFx.Tests.Utils;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace CliFx.Tests;
 
-public class RoutingSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
+public class RoutingSpecs : SpecsBase
 {
-    [Fact]
+    [Test]
     public async Task I_can_execute_the_default_command()
     {
         // Arrange
@@ -63,7 +61,7 @@ public class RoutingSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Trim().Should().Be("default");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_execute_a_named_command()
     {
         // Arrange
@@ -117,7 +115,7 @@ public class RoutingSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Trim().Should().Be("cmd");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_execute_a_nested_named_command()
     {
         // Arrange

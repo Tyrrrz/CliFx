@@ -132,7 +132,7 @@ internal static class CommandCompiler
         }
 
         // Load the generated assembly
-        var generatedAssembly = Assembly.Load(buffer.ToArray());
+        var generatedAssembly = System.Reflection.Assembly.Load(buffer.ToArray());
 
         // Return types for all defined commands
         var commandTypes = generatedAssembly
@@ -150,7 +150,7 @@ internal static class CommandCompiler
         return commandTypes
             .Select(t =>
                 (CommandDescriptor?)
-                    t.GetProperty("Descriptor", BindingFlags.Public | BindingFlags.Static)!
+                    t.GetProperty("Descriptor", BindingFlags.Public | BindingFlags.Static)
                         .GetValue(null)
             )
             .WhereNotNull()

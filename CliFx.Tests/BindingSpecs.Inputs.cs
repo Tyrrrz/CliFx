@@ -5,13 +5,12 @@ using AwesomeAssertions;
 using CliFx.Generators;
 using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
-using Xunit;
 
 namespace CliFx.Tests;
 
 public partial class BindingSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_bind_inputs_to_properties_defined_in_parent_types()
     {
         // Arrange
@@ -68,7 +67,7 @@ public partial class BindingSpecs
         stdOut.Should().ConsistOfLines("Foo = one", "Bar = two", "Baz = three");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_an_input_to_a_property_of_an_unsupported_type_and_get_an_error()
     {
         // Act
@@ -97,7 +96,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandInputConverterNotInferrable.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_an_input_to_a_sequence_based_property_of_an_unsupported_type_and_get_an_error()
     {
         // Act
@@ -129,7 +128,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandInputConverterNotInferrable.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_an_input_to_a_sequence_based_property_of_an_unsupported_interface_type_and_get_an_error()
     {
         // Act

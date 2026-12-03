@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
-using Xunit;
 
 namespace CliFx.Tests;
 
 public partial class ActivationSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_property()
     {
         // Arrange
@@ -46,7 +45,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("xyz");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_an_object_property()
     {
         // Arrange
@@ -83,7 +82,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("xyz");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_boolean_property()
     {
         // Arrange
@@ -132,7 +131,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = True", "Bar = False", "Baz = True");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_an_integer_property()
     {
         // Arrange
@@ -169,7 +168,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("32");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_double_property()
     {
         // Arrange
@@ -209,7 +208,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("32.14");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_DateTimeOffset_property()
     {
         // Arrange
@@ -249,7 +248,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("1995-04-28 00:00:00Z");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_TimeSpan_property()
     {
         // Arrange
@@ -289,7 +288,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("12:34:56");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_an_enum_property()
     {
         // Arrange
@@ -336,7 +335,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = 2", "Bar = 2");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_nullable_integer_property()
     {
         // Arrange
@@ -378,7 +377,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = ", "Bar = 123");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_nullable_enum_property()
     {
         // Arrange
@@ -422,7 +421,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = ", "Bar = 2");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_parsable_property()
     {
         // Arrange
@@ -487,7 +486,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = hello", "Bar = world");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_constructible_property()
     {
         // Arrange
@@ -531,7 +530,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("xyz");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_an_input_bound_to_a_string_array_property()
     {
         // Arrange
@@ -573,7 +572,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_an_input_bound_to_a_read_only_list_of_strings_property()
     {
         // Arrange
@@ -615,7 +614,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_an_input_bound_to_a_collection_of_strings_property()
     {
         // Arrange
@@ -657,7 +656,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_an_input_bound_to_a_string_list_property()
     {
         // Arrange
@@ -699,7 +698,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_an_input_bound_to_an_integer_array_property()
     {
         // Arrange
@@ -741,7 +740,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("1", "13", "27");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_an_input_bound_to_a_read_only_list_of_integers_property()
     {
         // Arrange
@@ -783,7 +782,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("1", "13", "27");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_property_with_a_custom_converter()
     {
         // Arrange
@@ -829,7 +828,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("11");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_an_invalid_value_to_an_input_and_get_an_error()
     {
         // Arrange
@@ -865,7 +864,7 @@ public partial class ActivationSpecs
         stdErr.Should().NotBeNullOrWhiteSpace();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_a_value_to_an_input_bound_to_a_property_with_a_custom_validator_and_get_an_error_if_validation_fails()
     {
         // Arrange
@@ -933,7 +932,7 @@ public partial class ActivationSpecs
         stdErr.Should().Contain("Also an error");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_a_value_to_an_input_bound_to_a_string_parsable_property_and_get_an_error_if_parsing_fails()
     {
         // Arrange

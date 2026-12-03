@@ -1,18 +1,18 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using AwesomeAssertions;
 using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
 using CliWrap;
 using CliWrap.Buffered;
-using Xunit;
 
 namespace CliFx.Tests;
 
 public partial class ActivationSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_option_identified_by_name()
     {
         // Arrange
@@ -49,7 +49,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("True");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_an_option_identified_by_short_name()
     {
         // Arrange
@@ -86,7 +86,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("True");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_multiple_options_identified_by_names()
     {
         // Arrange
@@ -131,7 +131,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = one", "Bar = two");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_multiple_options_identified_by_short_names()
     {
         // Arrange
@@ -176,7 +176,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = one", "Bar = two");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_values_to_multiple_options_identified_by_stacked_short_names()
     {
         // Arrange
@@ -221,7 +221,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = ", "Bar = value");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_name()
     {
         // Arrange
@@ -263,7 +263,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_short_name()
     {
         // Arrange
@@ -305,7 +305,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_name_repeatedly()
     {
         // Arrange
@@ -347,7 +347,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_short_name_repeatedly()
     {
         // Arrange
@@ -389,7 +389,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_name_and_short_name_repeatedly()
     {
         // Arrange
@@ -431,7 +431,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("one", "two", "three");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_negative_number_as_a_value_to_an_option()
     {
         // Arrange
@@ -471,7 +471,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be("-13");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_nothing_to_an_option_to_keep_its_default_value()
     {
         // Arrange
@@ -516,7 +516,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = one", "Bar = hello");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_nothing_to_an_option_to_resolve_its_value_from_an_environment_variable()
     {
         // Arrange
@@ -561,7 +561,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().ConsistOfLines("42", "200");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_nothing_to_a_sequence_based_option_to_resolve_its_value_from_an_environment_variable()
     {
         // Arrange
@@ -603,7 +603,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("bar", "baz");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_nothing_to_a_scalar_option_to_resolve_its_value_from_an_environment_variable_and_ignore_path_separators()
     {
         // Arrange
@@ -643,7 +643,7 @@ public partial class ActivationSpecs
         stdOut.Trim().Should().Be($"bar{Path.PathSeparator}baz");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_nothing_to_a_required_option_and_get_an_error()
     {
         // Arrange
@@ -676,7 +676,7 @@ public partial class ActivationSpecs
         stdErr.Should().Contain("Missing required option(s)");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_an_empty_value_to_a_required_option_and_get_an_error()
     {
         // Arrange
@@ -709,7 +709,7 @@ public partial class ActivationSpecs
         stdErr.Should().Contain("Missing required option(s)");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_nothing_to_a_required_sequence_based_option_and_get_an_error()
     {
         // Arrange
@@ -742,7 +742,7 @@ public partial class ActivationSpecs
         stdErr.Should().Contain("Missing required option(s)");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_values_to_unrecognized_options_and_get_an_error()
     {
         // Arrange
@@ -778,7 +778,7 @@ public partial class ActivationSpecs
         stdErr.Should().Contain("Unrecognized option(s)");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_too_many_values_to_a_scalar_option_and_get_an_error()
     {
         // Arrange
@@ -814,8 +814,8 @@ public partial class ActivationSpecs
         stdErr.Should().Contain("Expected a single argument, but provided with multiple");
     }
 
-    [Fact(Timeout = 15000)]
-    public async Task I_can_pass_environment_variables()
+    [Test, Timeout(15000)]
+    public async Task I_can_pass_environment_variables(CancellationToken cancellationToken)
     {
         // Ensures that the environment variables are properly obtained from
         // System.Environment when they are not provided explicitly to CommandLineApplication.
