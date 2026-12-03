@@ -8,14 +8,12 @@ using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
 using CliWrap;
 using Microsoft.CodeAnalysis;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace CliFx.Tests;
 
-public class ApplicationSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
+public class ApplicationSpecs : SpecsBase
 {
-    [Fact]
+    [Test]
     public async Task I_can_create_an_application_with_the_default_configuration()
     {
         // Act
@@ -27,7 +25,7 @@ public class ApplicationSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutp
         exitCode.Should().Be(0);
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_create_an_application_with_a_custom_configuration()
     {
         // Act
@@ -50,7 +48,7 @@ public class ApplicationSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutp
         exitCode.Should().Be(0);
     }
 
-    [Fact]
+    [Test]
     public void I_can_create_an_application_without_a_configuration()
     {
         // Act
@@ -70,8 +68,10 @@ public class ApplicationSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutp
         commands[0].Type.Assembly.EntryPoint.Should().NotBeNull();
     }
 
-    [Fact(Timeout = 15000)]
-    public async Task I_can_use_an_environment_variable_to_make_the_application_wait_for_a_debugger_to_attach()
+    [Test, Timeout(15000)]
+    public async Task I_can_use_an_environment_variable_to_make_the_application_wait_for_a_debugger_to_attach(
+        CancellationToken cancellationToken
+    )
     {
         // Arrange
         using var cts = new CancellationTokenSource();
@@ -99,7 +99,7 @@ public class ApplicationSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutp
         }
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_use_an_environment_variable_to_make_the_application_print_the_parsed_command_input()
     {
         // Arrange

@@ -2,13 +2,12 @@ using System;
 using AwesomeAssertions;
 using CliFx.Generators;
 using CliFx.Tests.Utils;
-using Xunit;
 
 namespace CliFx.Tests;
 
 public partial class BindingSpecs
 {
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_two_parameters_with_the_same_order_and_get_an_error()
     {
         // Act
@@ -36,7 +35,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandParameterMustHaveUniqueOrder.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_a_parameter_with_an_empty_name_and_get_an_error()
     {
         // Act
@@ -61,7 +60,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandParameterMustHaveName.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_two_parameters_with_the_same_name_and_get_an_error()
     {
         // Act
@@ -89,7 +88,7 @@ public partial class BindingSpecs
             .WithMessage($"*{DiagnosticDescriptors.CommandParameterMustHaveUniqueName.Id}*");
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_a_non_required_parameter_that_is_not_last_by_order_and_get_an_error()
     {
         // Act
@@ -119,7 +118,7 @@ public partial class BindingSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_a_sequence_based_parameter_that_is_not_last_by_order_and_get_an_error()
     {
         // Act
@@ -149,7 +148,7 @@ public partial class BindingSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public void I_can_try_to_bind_a_parameter_to_a_non_enumerable_property_that_is_not_last_by_order_but_uses_a_sequence_converter_and_get_an_error()
     {
         // Act

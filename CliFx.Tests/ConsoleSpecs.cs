@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using AwesomeAssertions;
 using CliFx.Infrastructure;
@@ -9,15 +10,15 @@ using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
 using CliWrap;
 using CliWrap.Buffered;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace CliFx.Tests;
 
-public class ConsoleSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
+public class ConsoleSpecs : SpecsBase
 {
-    [Fact(Timeout = 15000)]
-    public async Task I_can_use_the_default_console_to_interact_with_the_system_console()
+    [Test, Timeout(15000)]
+    public async Task I_can_use_the_default_console_to_interact_with_the_system_console(
+        CancellationToken cancellationToken
+    )
     {
         // Can't verify our own console output, so using an external process for this test
 
@@ -33,7 +34,7 @@ public class ConsoleSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         result.StandardError.Trim().Should().Be("Hello world");
     }
 
-    [Fact]
+    [Test]
     public void I_can_use_a_custom_console_encoding_and_not_get_corrupted_output()
     {
         // Arrange
@@ -52,7 +53,7 @@ public class ConsoleSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         output.Should().Be("Hello world");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_use_the_fake_console_to_isolate_console_interactions()
     {
         // Arrange
@@ -110,7 +111,7 @@ public class ConsoleSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         FakeConsole.IsErrorRedirected.Should().BeTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_use_the_fake_console_to_simulate_stream_interactions()
     {
         // Arrange
@@ -152,7 +153,7 @@ public class ConsoleSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdErr.Trim().Should().Be("Hello world");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_use_the_fake_console_to_simulate_key_presses()
     {
         // Arrange

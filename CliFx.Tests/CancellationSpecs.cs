@@ -7,15 +7,13 @@ using AwesomeAssertions;
 using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
 using CliWrap;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace CliFx.Tests;
 
-public class CancellationSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
+public class CancellationSpecs : SpecsBase
 {
-    [Fact(Timeout = 15000)]
-    public async Task I_can_listen_to_the_interrupt_signal()
+    [Test, Timeout(15000)]
+    public async Task I_can_listen_to_the_interrupt_signal(CancellationToken cancellationToken)
     {
         // Arrange
         using var cts = new CancellationTokenSource();
@@ -47,7 +45,7 @@ public class CancellationSpecs(ITestOutputHelper testOutput) : SpecsBase(testOut
         stdOutBuffer.ToString().Trim().Should().ConsistOfLines("Cancelled.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_listen_to_the_interrupt_signal_when_running_against_a_fake_console()
     {
         // Arrange

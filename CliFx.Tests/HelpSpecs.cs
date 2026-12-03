@@ -3,14 +3,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace CliFx.Tests;
 
-public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
+public class HelpSpecs : SpecsBase
 {
-    [Fact]
+    [Test]
     public async Task I_can_request_help_by_passing_the_conventional_help_option()
     {
         // Arrange
@@ -41,7 +39,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().Contain("This will be in the help text");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_by_passing_the_manually_bound_help_option()
     {
         // Arrange
@@ -74,7 +72,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().ContainAllInOrder("OPTIONS", "-h", "--help", "Custom help text.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_by_passing_no_arguments_if_the_default_command_is_not_registered()
     {
         // Arrange
@@ -93,7 +91,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().Contain("This will be in the help text");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_for_a_specific_named_command_by_passing_its_name_and_the_conventional_help_option()
     {
         // Arrange
@@ -138,7 +136,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().Contain("Description of a named command.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_for_a_specific_nested_named_command_by_passing_its_name_and_the_conventional_help_option()
     {
         // Arrange
@@ -183,7 +181,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().Contain("Description of a named child command.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_by_passing_invalid_arguments()
     {
         // Arrange
@@ -209,7 +207,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdErr.Should().NotBeNullOrWhiteSpace();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_application_title_description_and_version()
     {
         // Arrange
@@ -230,7 +228,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().ContainAll("App title", "App description", "App version");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_command_description()
     {
         // Arrange
@@ -260,7 +258,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().ContainAllInOrder("DESCRIPTION", "Description of the default command.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_command_description_that_spans_multiple_lines()
     {
         // https://github.com/Tyrrrz/CliFx/issues/192
@@ -306,7 +304,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().ContainAllInOrder("Here is another", "multiline description.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_usage_format_of_a_named_command()
     {
         // Arrange
@@ -342,7 +340,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().ContainAllInOrder("USAGE", "[command]", "...");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_usage_format_of_all_parameters()
     {
         // Arrange
@@ -386,7 +384,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             .ContainAllInOrder("USAGE", "<foo>", "<bar>", "<multi-word-name123>", "<baz...>");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_usage_format_of_all_required_options()
     {
         // Arrange
@@ -427,7 +425,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             .ContainAllInOrder("USAGE", "--foo <value>", "--baz <values...>", "[options]");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_list_of_all_inputs()
     {
         // Arrange
@@ -472,7 +470,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_list_of_all_inputs_including_inherited_ones()
     {
         // Arrange
@@ -530,7 +528,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_conventional_help_and_version_options()
     {
         // Arrange
@@ -569,7 +567,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_on_a_named_command_to_see_the_conventional_help_option()
     {
         // Arrange
@@ -604,7 +602,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().NotContainAny("--version", "Shows version information");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_list_of_valid_values_for_inputs_bound_to_enum_properties()
     {
         // Arrange
@@ -657,7 +655,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_list_of_valid_values_for_inputs_bound_to_nullable_enum_properties()
     {
         // Arrange
@@ -710,7 +708,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_environment_variables_of_options_that_use_them_as_fallback()
     {
         // Arrange
@@ -758,7 +756,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_default_values_of_non_required_options()
     {
         // Arrange
@@ -844,7 +842,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().NotContain("not printed");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_list_of_all_immediate_child_commands()
     {
         // Arrange
@@ -909,7 +907,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Should().NotContain("Description of another command's child command.");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_help_to_see_the_list_of_all_immediate_grand_child_commands()
     {
         // Arrange
@@ -974,7 +972,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_version_information_by_passing_the_conventional_version_option()
     {
         // Arrange
@@ -994,7 +992,7 @@ public class HelpSpecs(ITestOutputHelper testOutput) : SpecsBase(testOutput)
         stdOut.Trim().Should().Be("v6.9");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_request_version_information_by_passing_the_manually_bound_version_option()
     {
         // Arrange

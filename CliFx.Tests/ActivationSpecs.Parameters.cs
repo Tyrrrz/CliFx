@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using CliFx.Tests.Utils;
 using CliFx.Tests.Utils.Extensions;
-using Xunit;
 
 namespace CliFx.Tests;
 
 public partial class ActivationSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_pass_a_value_to_a_parameter()
     {
         // Arrange
@@ -51,7 +50,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = one", "Bar = two");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_multiple_values_to_a_sequence_based_parameter()
     {
         // Arrange
@@ -107,7 +106,7 @@ public partial class ActivationSpecs
             .ConsistOfLines("Foo = one", "Bar = two", "Baz = three", "Baz = four", "Baz = five");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_pass_nothing_to_a_non_required_parameter_to_keep_its_default_value()
     {
         // Arrange
@@ -149,7 +148,7 @@ public partial class ActivationSpecs
         stdOut.Should().ConsistOfLines("Foo = abc", "Bar = xyz");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_nothing_to_a_required_parameter_and_get_an_error()
     {
         // Arrange
@@ -185,7 +184,7 @@ public partial class ActivationSpecs
         stdErr.Should().Contain("Missing required parameter(s)");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_nothing_to_a_required_sequence_based_parameter_and_get_an_error()
     {
         // Arrange
@@ -221,7 +220,7 @@ public partial class ActivationSpecs
         stdErr.Should().Contain("Missing required parameter(s)");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_try_to_pass_too_many_values_to_parameters_and_get_an_error()
     {
         // Arrange
