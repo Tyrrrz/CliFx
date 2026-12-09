@@ -66,6 +66,10 @@ internal partial class ParsedCommandLine
         {
             var argument = commandLineArguments[index];
 
+            // Stop at the delimiter, the rest is handled by the caller
+            if (argument == "--")
+                break;
+
             var isOptionIdentifier =
                 // Name
                 argument.StartsWith("--", StringComparison.Ordinal)
@@ -101,6 +105,10 @@ internal partial class ParsedCommandLine
         for (; index < commandLineArguments.Count; index++)
         {
             var argument = commandLineArguments[index];
+
+            // Delimiter: everything after it is positional
+            if (argument == "--")
+                break;
 
             // Name
             if (
@@ -156,9 +164,15 @@ internal partial class ParsedCommandLine
             ref index
         );
 
-        var parsedPositionalArguments = ParsePositionalArguments(commandLineArguments, ref index);
+        var parsedPositionalArguments = ParsePositionalArguments(commandLineArguments, ref index)
+            .ToList();
 
         var parsedOptions = ParseOptions(commandLineArguments, ref index);
+
+        // Everything after the "--" delimiter is treated as positional arguments
+        parsedPositionalArguments.AddRange(
+            commandLineArguments.Skip(index + 1).Select(a => new ParsedPositionalArgument(a))
+        );
 
         return new ParsedCommandLine(parsedCommandName, parsedPositionalArguments, parsedOptions);
     }
