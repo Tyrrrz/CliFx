@@ -60,26 +60,37 @@ internal partial class ParsedCommandLine
     )
     {
         var result = new List<ParsedPositionalArgument>();
+        var isDelimited = false;
 
         // Consume all arguments until the first option identifier
         for (; index < commandLineArguments.Count; index++)
         {
             var argument = commandLineArguments[index];
 
-            // Stop at the delimiter, the rest is handled by the caller
-            if (string.Equals(argument, "--", StringComparison.Ordinal))
-                break;
+            // Skip the delimiter, everything after it is positional
+            if (!isDelimited && string.Equals(argument, "--", StringComparison.Ordinal))
+            {
+                isDelimited = true;
+                continue;
+            }
 
             var isOptionIdentifier =
-                // Name
-                argument.StartsWith("--", StringComparison.Ordinal)
-                    && argument.Length > 2
-                    && char.IsLetter(argument[2])
-                ||
-                // Short name
-                argument.StartsWith('-')
-                    && argument.Length > 1
-                    && char.IsLetter(argument[1]);
+                !isDelimited
+                && (
+                    // Name
+                    (
+                        argument.StartsWith("--", StringComparison.Ordinal)
+                        && argument.Length > 2
+                        && char.IsLetter(argument[2])
+                    )
+                    ||
+                    // Short name
+                    (
+                        argument.StartsWith('-')
+                        && argument.Length > 1
+                        && char.IsLetter(argument[1])
+                    )
+                );
 
             // Break on the first option identifier
             if (isOptionIdentifier)
