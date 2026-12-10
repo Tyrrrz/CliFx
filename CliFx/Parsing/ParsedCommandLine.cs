@@ -35,6 +35,9 @@ internal partial class ParsedCommandLine
         // a valid command name.
         foreach (var (i, argument) in commandLineArguments.Index().Skip(index))
         {
+            if (string.Equals(argument, "--", StringComparison.Ordinal))
+                break;
+
             potentialCommandNameComponents.Add(argument);
 
             var potentialCommandName = string.Join(' ', potentialCommandNameComponents);
