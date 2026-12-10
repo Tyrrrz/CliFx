@@ -80,11 +80,7 @@ internal partial class ParsedCommandLine
                 )
                 ||
                 // Short name
-                (
-                    argument.StartsWith('-')
-                    && argument.Length > 1
-                    && char.IsLetter(argument[1])
-                );
+                (argument.StartsWith('-') && argument.Length > 1 && char.IsLetter(argument[1]));
 
             // Break on the first option identifier
             if (isOptionIdentifier)
