@@ -9,55 +9,6 @@ namespace CliFx.Tests;
 public partial class ActivationSpecs
 {
     [Test]
-    public async Task I_can_pass_values_that_look_like_options_to_parameters_after_a_double_dash_delimiter()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandParameter(0)]
-                        public required string Foo { get; set; }
-
-                        [CommandParameter(1)]
-                        public required string Bar { get; set; }
-
-                        [CommandOption("baz")]
-                        public string? Baz { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine("Foo = " + Foo);
-                            console.WriteLine("Bar = " + Bar);
-                            console.WriteLine("Baz = " + Baz);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["--baz", "qux", "--", "one", "--two"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("Foo = one", "Bar = --two", "Baz = qux");
-    }
-
-    [Test]
     public async Task I_can_pass_a_value_to_a_parameter()
     {
         // Arrange
@@ -153,6 +104,55 @@ public partial class ActivationSpecs
         stdOut
             .Should()
             .ConsistOfLines("Foo = one", "Bar = two", "Baz = three", "Baz = four", "Baz = five");
+    }
+
+    [Test]
+    public async Task I_can_pass_values_that_look_like_options_to_parameters_after_a_double_dash_delimiter()
+    {
+        // Arrange
+        var application = new CommandLineApplicationBuilder()
+            .AddCommands(
+                CommandCompiler.Compile(
+                    // lang=csharp
+                    """
+                    [Command]
+                    public partial class Command : ICommand
+                    {
+                        [CommandParameter(0)]
+                        public required string Foo { get; set; }
+
+                        [CommandParameter(1)]
+                        public required string Bar { get; set; }
+
+                        [CommandOption("baz")]
+                        public string? Baz { get; set; }
+
+                        public ValueTask ExecuteAsync(IConsole console)
+                        {
+                            console.WriteLine("Foo = " + Foo);
+                            console.WriteLine("Bar = " + Bar);
+                            console.WriteLine("Baz = " + Baz);
+
+                            return default;
+                        }
+                    }
+                    """
+                )
+            )
+            .UseConsole(FakeConsole)
+            .Build();
+
+        // Act
+        var exitCode = await application.RunAsync(
+            ["--baz", "qux", "--", "one", "--two"],
+            new Dictionary<string, string>()
+        );
+
+        // Assert
+        exitCode.Should().Be(0);
+
+        var stdOut = FakeConsole.ReadOutputString();
+        stdOut.Should().ConsistOfLines("Foo = one", "Bar = --two", "Baz = qux");
     }
 
     [Test]
