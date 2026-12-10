@@ -107,6 +107,48 @@ public partial class ActivationSpecs
     }
 
     [Test]
+    public async Task I_can_pass_nothing_to_a_non_required_parameter_to_keep_its_default_value()
+    {
+        // Arrange
+        var application = new CommandLineApplicationBuilder()
+            .AddCommands(
+                CommandCompiler.Compile(
+                    // lang=csharp
+                    """
+                    [Command]
+                    public partial class Command : ICommand
+                    {
+                        [CommandParameter(0)]
+                        public required string Foo { get; set; }
+
+                        [CommandParameter(1)]
+                        public string? Bar { get; set; } = "xyz";
+
+                        public ValueTask ExecuteAsync(IConsole console)
+                        {
+                            console.WriteLine("Foo = " + Foo);
+                            console.WriteLine("Bar = " + Bar);
+
+                            return default;
+                        }
+                    }
+                    """
+                )
+            )
+            .UseConsole(FakeConsole)
+            .Build();
+
+        // Act
+        var exitCode = await application.RunAsync(["abc"], new Dictionary<string, string>());
+
+        // Assert
+        exitCode.Should().Be(0);
+
+        var stdOut = FakeConsole.ReadOutputString();
+        stdOut.Should().ConsistOfLines("Foo = abc", "Bar = xyz");
+    }
+
+    [Test]
     public async Task I_can_pass_values_that_look_like_options_to_parameters_after_a_double_dash_delimiter()
     {
         // Arrange
@@ -153,48 +195,6 @@ public partial class ActivationSpecs
 
         var stdOut = FakeConsole.ReadOutputString();
         stdOut.Should().ConsistOfLines("Foo = one", "Bar = --two", "Baz = qux");
-    }
-
-    [Test]
-    public async Task I_can_pass_nothing_to_a_non_required_parameter_to_keep_its_default_value()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandParameter(0)]
-                        public required string Foo { get; set; }
-
-                        [CommandParameter(1)]
-                        public string? Bar { get; set; } = "xyz";
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine("Foo = " + Foo);
-                            console.WriteLine("Bar = " + Bar);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["abc"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("Foo = abc", "Bar = xyz");
     }
 
     [Test]
