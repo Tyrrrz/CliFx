@@ -35,6 +35,11 @@ internal partial class ParsedCommandLine
         // a valid command name.
         foreach (var (i, argument) in commandLineArguments.Index().Skip(index))
         {
+            // Abort if the double-dash delimiter is encountered: remaining arguments can only
+            // be treated as positional arguments.
+            if (string.Equals(argument, "--", StringComparison.Ordinal))
+                break;
+
             potentialCommandNameComponents.Add(argument);
 
             var potentialCommandName = string.Join(' ', potentialCommandNameComponents);
@@ -66,16 +71,21 @@ internal partial class ParsedCommandLine
         {
             var argument = commandLineArguments[index];
 
+            // Abort if the double-dash delimiter is encountered: remaining arguments will be
+            // handled downstream.
+            if (string.Equals(argument, "--", StringComparison.Ordinal))
+                break;
+
             var isOptionIdentifier =
                 // Name
-                argument.StartsWith("--", StringComparison.Ordinal)
+                (
+                    argument.StartsWith("--", StringComparison.Ordinal)
                     && argument.Length > 2
                     && char.IsLetter(argument[2])
+                )
                 ||
                 // Short name
-                argument.StartsWith('-')
-                    && argument.Length > 1
-                    && char.IsLetter(argument[1]);
+                (argument.StartsWith('-') && argument.Length > 1 && char.IsLetter(argument[1]));
 
             // Break on the first option identifier
             if (isOptionIdentifier)
@@ -101,6 +111,11 @@ internal partial class ParsedCommandLine
         for (; index < commandLineArguments.Count; index++)
         {
             var argument = commandLineArguments[index];
+
+            // Abort if the double-dash delimiter is encountered: remaining arguments can only
+            // be treated as positional arguments.
+            if (string.Equals(argument, "--", StringComparison.Ordinal))
+                break;
 
             // Name
             if (
@@ -160,6 +175,16 @@ internal partial class ParsedCommandLine
 
         var parsedOptions = ParseOptions(commandLineArguments, ref index);
 
-        return new ParsedCommandLine(parsedCommandName, parsedPositionalArguments, parsedOptions);
+        // Consume any arguments left behind after encountering the double-dash delimiter as
+        // additional positional arguments.
+        var extraPositionalArguments = commandLineArguments
+            .Skip(index + 1)
+            .Select(a => new ParsedPositionalArgument(a));
+
+        return new ParsedCommandLine(
+            parsedCommandName,
+            [.. parsedPositionalArguments, .. extraPositionalArguments],
+            parsedOptions
+        );
     }
 }

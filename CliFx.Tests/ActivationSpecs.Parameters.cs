@@ -149,6 +149,102 @@ public partial class ActivationSpecs
     }
 
     [Test]
+    public async Task I_can_pass_values_that_look_like_options_to_parameters_after_a_double_dash_delimiter()
+    {
+        // Arrange
+        var application = new CommandLineApplicationBuilder()
+            .AddCommands(
+                CommandCompiler.Compile(
+                    // lang=csharp
+                    """
+                    [Command]
+                    public partial class Command : ICommand
+                    {
+                        [CommandParameter(0)]
+                        public required string Foo { get; set; }
+
+                        [CommandParameter(1)]
+                        public required string Bar { get; set; }
+
+                        [CommandOption("baz")]
+                        public string? Baz { get; set; }
+
+                        public ValueTask ExecuteAsync(IConsole console)
+                        {
+                            console.WriteLine("Foo = " + Foo);
+                            console.WriteLine("Bar = " + Bar);
+                            console.WriteLine("Baz = " + Baz);
+
+                            return default;
+                        }
+                    }
+                    """
+                )
+            )
+            .UseConsole(FakeConsole)
+            .Build();
+
+        // Act
+        var exitCode = await application.RunAsync(
+            ["--baz", "qux", "--", "one", "--two"],
+            new Dictionary<string, string>()
+        );
+
+        // Assert
+        exitCode.Should().Be(0);
+
+        var stdOut = FakeConsole.ReadOutputString();
+        stdOut.Should().ConsistOfLines("Foo = one", "Bar = --two", "Baz = qux");
+    }
+
+    [Test]
+    public async Task I_can_pass_parameters_before_and_after_an_option_and_a_double_dash_delimiter()
+    {
+        // Arrange
+        var application = new CommandLineApplicationBuilder()
+            .AddCommands(
+                CommandCompiler.Compile(
+                    // lang=csharp
+                    """
+                    [Command]
+                    public partial class Command : ICommand
+                    {
+                        [CommandParameter(0)]
+                        public required IReadOnlyList<string> Foo { get; set; }
+
+                        [CommandOption("baz")]
+                        public string? Baz { get; set; }
+
+                        public ValueTask ExecuteAsync(IConsole console)
+                        {
+                            foreach (var value in Foo)
+                                console.WriteLine("Foo = " + value);
+
+                            console.WriteLine("Baz = " + Baz);
+
+                            return default;
+                        }
+                    }
+                    """
+                )
+            )
+            .UseConsole(FakeConsole)
+            .Build();
+
+        // Act
+        var exitCode = await application.RunAsync(
+            ["one", "--baz", "qux", "--", "--", "-three"],
+            new Dictionary<string, string>()
+        );
+
+        // Assert
+        exitCode.Should().Be(0);
+
+        var stdOut = FakeConsole.ReadOutputString();
+        stdOut.Should().ConsistOfLines("Foo = one", "Foo = --", "Foo = -three", "Baz = qux");
+    }
+
+    [Test]
     public async Task I_can_try_to_pass_nothing_to_a_required_parameter_and_get_an_error()
     {
         // Arrange

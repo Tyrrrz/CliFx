@@ -626,12 +626,15 @@ public partial class ChangePasswordCommand : ICommand
 **CliFx** employs a variation of the POSIX argument syntax, which is used in most modern command-line tools.
 Here are some examples of how it works:
 
+- `./myapp foo bar` sets the first two positional parameters to values `"foo"` and `"bar"`.
 - `./myapp --foo bar` sets the option `"foo"` to value `"bar"`
 - `./myapp -f bar` sets the option `'f'` to value `"bar"`
 - `./myapp --switch` sets the option `"switch"` without a value
 - `./myapp -s` sets the option `'s'` without a value
 - `./myapp -abc` sets the options `'a'`, `'b'` and `'c'` without values
 - `./myapp -xqf bar` sets the options `'x'` and `'q'` without values, and the option `'f'` to value `"bar"`
+- `./myapp foo --bar baz` sets the first positional parameter to value `"foo"` and the option `"bar"` to value `"baz"`
+- `./myapp foo --bar baz -- qux` sets the first two positional parameters to values `"foo"` and `"qux"`, and the option `"bar"` to value `"baz"`
 - `./myapp -i file1.txt file2.txt` sets option `'i'` to a sequence of values `"file1.txt"` and `"file2.txt"`
 - `./myapp -i file1.txt -i file2.txt` sets option `'i'` to a sequence of values `"file1.txt"` and `"file2.txt"`
 - `./myapp cmd abc -o` routes to command `cmd` (assuming it's a command) with parameter `abc` and sets option `'o'` without value
