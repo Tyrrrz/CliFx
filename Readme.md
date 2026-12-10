@@ -299,6 +299,14 @@ public required IReadOnlyList<string> Third { get; set; }
 // $ ./myapp <first> <second> <third...>
 ```
 
+If a parameter value starts with a dash and could be mistaken for an option, you can pass it after the `--` delimiter.
+Everything following `--` is treated as a parameter value, regardless of its format:
+
+```sh
+./myapp one --two -three      # `--two` and `-three` are parsed as options
+./myapp -- one --two -three   # `--two` and `-three` are parsed as parameters
+```
+
 Besides that, when binding properties to parameters, you can also specify a custom name and description.
 These don't have any functional implications, but are used to identify the parameter in the help text:
 
