@@ -68,16 +68,14 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_an_input_to_a_property_of_an_unsupported_type_and_get_an_error()
+    public void I_can_try_to_bind_an_input_and_get_an_error_if_its_property_is_of_an_unsupported_type()
     {
         // Act
         var act = () =>
             CommandCompiler.Compile(
                 // lang=csharp
                 """
-                public class CustomType
-                {
-                }
+                public class CustomType;
 
                 [Command]
                 public partial class Command : ICommand
@@ -97,7 +95,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_an_input_to_a_sequence_based_property_of_an_unsupported_type_and_get_an_error()
+    public void I_can_try_to_bind_an_input_and_get_an_error_if_its_property_is_of_an_unsupported_sequence_type()
     {
         // Act
         var act = () =>
@@ -129,7 +127,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_an_input_to_a_sequence_based_property_of_an_unsupported_interface_type_and_get_an_error()
+    public void I_can_try_to_bind_an_input_and_get_an_error_if_its_property_is_of_an_unsupported_sequence_interface_type()
     {
         // Act
         var act = () =>

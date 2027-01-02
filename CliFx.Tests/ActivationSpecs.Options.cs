@@ -13,7 +13,11 @@ namespace CliFx.Tests;
 public partial class ActivationSpecs
 {
     [Test]
-    public async Task I_can_pass_a_value_to_an_option_identified_by_name()
+    [Arguments("--foo")]
+    [Arguments("-f")]
+    public async Task I_can_pass_a_value_to_an_option_identified_by_name_or_short_name(
+        string identifier
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -24,91 +28,12 @@ public partial class ActivationSpecs
                     [Command]
                     public partial class Command : ICommand
                     {
-                        [CommandOption("foo")]
-                        public bool Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo);
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["--foo"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("True");
-    }
-
-    [Test]
-    public async Task I_can_pass_a_value_to_an_option_identified_by_short_name()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public bool Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo);
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["-f"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("True");
-    }
-
-    [Test]
-    public async Task I_can_pass_values_to_multiple_options_identified_by_names()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption("foo")]
+                        [CommandOption("foo", 'f')]
                         public string? Foo { get; set; }
 
-                        [CommandOption("bar")]
-                        public string? Bar { get; set; }
-
                         public ValueTask ExecuteAsync(IConsole console)
                         {
-                            console.WriteLine("Foo = " + Foo);
-                            console.WriteLine("Bar = " + Bar);
-
+                            console.WriteLine(Foo);
                             return default;
                         }
                     }
@@ -120,7 +45,7 @@ public partial class ActivationSpecs
 
         // Act
         var exitCode = await application.RunAsync(
-            ["--foo", "one", "--bar", "two"],
+            [identifier, "xyz"],
             new Dictionary<string, string>()
         );
 
@@ -128,11 +53,15 @@ public partial class ActivationSpecs
         exitCode.Should().Be(0);
 
         var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("Foo = one", "Bar = two");
+        stdOut.Trim().Should().Be("xyz");
     }
 
     [Test]
-    public async Task I_can_pass_values_to_multiple_options_identified_by_short_names()
+    [MatrixDataSource]
+    public async Task I_can_pass_values_to_multiple_options_identified_by_names_or_short_names(
+        [Matrix("--foo", "-f")] string fooIdentifier,
+        [Matrix("--bar", "-b")] string barIdentifier
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -143,17 +72,16 @@ public partial class ActivationSpecs
                     [Command]
                     public partial class Command : ICommand
                     {
-                        [CommandOption('f')]
+                        [CommandOption("foo", 'f')]
                         public string? Foo { get; set; }
 
-                        [CommandOption('b')]
+                        [CommandOption("bar", 'b')]
                         public string? Bar { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console)
                         {
                             console.WriteLine("Foo = " + Foo);
                             console.WriteLine("Bar = " + Bar);
-
                             return default;
                         }
                     }
@@ -165,7 +93,7 @@ public partial class ActivationSpecs
 
         // Act
         var exitCode = await application.RunAsync(
-            ["-f", "one", "-b", "two"],
+            [fooIdentifier, "one", barIdentifier, "two"],
             new Dictionary<string, string>()
         );
 
@@ -222,175 +150,15 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_name()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption("Foo")]
-                        public IReadOnlyList<string>? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["--foo", "one", "two", "three"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("one", "two", "three");
-    }
-
-    [Test]
-    public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_short_name()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public IReadOnlyList<string>? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "one", "two", "three"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("one", "two", "three");
-    }
-
-    [Test]
-    public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_name_repeatedly()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption("foo")]
-                        public IReadOnlyList<string>? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["--foo", "one", "--foo", "two", "--foo", "three"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("one", "two", "three");
-    }
-
-    [Test]
-    public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_short_name_repeatedly()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public IReadOnlyList<string>? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "one", "-f", "two", "-f", "three"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("one", "two", "three");
-    }
-
-    [Test]
-    public async Task I_can_pass_multiple_values_to_a_sequence_based_option_identified_by_name_and_short_name_repeatedly()
+    [Arguments(["--foo", "one", "two", "three"])]
+    [Arguments(["-f", "one", "two", "three"])]
+    // Option names are not case-sensitive
+    [Arguments(["--FOO", "one", "two", "three"])]
+    // Repeated options accumulate their values
+    [Arguments(["--foo", "one", "--foo", "two", "--foo", "three"])]
+    [Arguments(["-f", "one", "-f", "two", "-f", "three"])]
+    [Arguments(["--foo", "one", "-f", "two", "--foo", "three"])]
+    public async Task I_can_pass_multiple_values_to_a_sequence_based_option(string[] arguments)
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -408,7 +176,6 @@ public partial class ActivationSpecs
                         {
                             foreach (var i in Foo)
                                 console.WriteLine(i);
-
                             return default;
                         }
                     }
@@ -419,10 +186,7 @@ public partial class ActivationSpecs
             .Build();
 
         // Act
-        var exitCode = await application.RunAsync(
-            ["--foo", "one", "-f", "two", "--foo", "three"],
-            new Dictionary<string, string>()
-        );
+        var exitCode = await application.RunAsync(arguments, new Dictionary<string, string>());
 
         // Assert
         exitCode.Should().Be(0);
@@ -644,19 +408,23 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_try_to_pass_nothing_to_a_required_option_and_get_an_error()
+    [MatrixDataSource]
+    public async Task I_can_try_to_pass_nothing_to_an_option_and_get_an_error_if_it_is_required(
+        [Matrix("string", "IReadOnlyList<string>")] string propertyType,
+        bool isNameSpecified
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    """
+                    $$"""
                     [Command]
                     public partial class Command : ICommand
                     {
                         [CommandOption("foo")]
-                        public required string Foo { get; set; }
+                        public required {{propertyType}} Foo { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console) => default;
                     }
@@ -667,7 +435,10 @@ public partial class ActivationSpecs
             .Build();
 
         // Act
-        var exitCode = await application.RunAsync([], new Dictionary<string, string>());
+        var exitCode = await application.RunAsync(
+            isNameSpecified ? ["--foo"] : [],
+            new Dictionary<string, string>()
+        );
 
         // Assert
         exitCode.Should().NotBe(0);
@@ -677,73 +448,7 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_try_to_pass_an_empty_value_to_a_required_option_and_get_an_error()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption("foo")]
-                        public required string Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console) => default;
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["--foo"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().NotBe(0);
-
-        var stdErr = FakeConsole.ReadErrorString();
-        stdErr.Should().Contain("Missing required option(s)");
-    }
-
-    [Test]
-    public async Task I_can_try_to_pass_nothing_to_a_required_sequence_based_option_and_get_an_error()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption("foo")]
-                        public required IReadOnlyList<string> Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console) => default;
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["--foo"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().NotBe(0);
-
-        var stdErr = FakeConsole.ReadErrorString();
-        stdErr.Should().Contain("Missing required option(s)");
-    }
-
-    [Test]
-    public async Task I_can_try_to_pass_values_to_unrecognized_options_and_get_an_error()
+    public async Task I_can_try_to_pass_a_value_to_an_option_and_get_an_error_if_it_is_not_recognized()
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -779,7 +484,7 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_try_to_pass_too_many_values_to_a_scalar_option_and_get_an_error()
+    public async Task I_can_try_to_pass_multiple_values_to_an_option_and_get_an_error_if_it_is_not_sequence_based()
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -821,12 +526,12 @@ public partial class ActivationSpecs
         // System.Environment when they are not provided explicitly to CommandLineApplication.
 
         // Arrange
-        var command = Cli.Wrap(Dummy.Program.FilePath)
+        var cmd = Cli.Wrap(Dummy.Program.FilePath)
             .WithArguments("env-test")
             .WithEnvironmentVariables(e => e.Set("ENV_TARGET", "Mars"));
 
         // Act
-        var result = await command.ExecuteBufferedAsync();
+        var result = await cmd.ExecuteBufferedAsync(cancellationToken);
 
         // Assert
         result.StandardOutput.Trim().Should().Be("Hello Mars!");

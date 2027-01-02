@@ -8,7 +8,7 @@ namespace CliFx.Tests;
 public partial class BindingSpecs
 {
     [Test]
-    public void I_can_try_to_bind_a_command_to_a_type_that_is_not_partial_and_get_an_error()
+    public void I_can_try_to_bind_a_command_and_get_an_error_if_its_type_is_not_partial()
     {
         // Act
         var act = () =>
@@ -30,7 +30,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_a_command_to_a_type_that_does_not_implement_ICommand_and_get_an_error()
+    public void I_can_try_to_bind_a_command_and_get_an_error_if_its_type_does_not_implement_ICommand()
     {
         // Act
         var act = () =>
@@ -52,7 +52,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_two_commands_with_the_same_name_and_get_an_error()
+    public void I_can_try_to_bind_multiple_commands_and_get_an_error_if_they_have_the_same_name()
     {
         // Act
         var act = () =>
