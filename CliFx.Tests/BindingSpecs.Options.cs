@@ -119,18 +119,10 @@ public partial class BindingSpecs
     }
 
     [Test]
-    [Arguments(
-        "\"help\"",
-        nameof(DiagnosticDescriptors.CommandOptionShadowsConventionalHelpOption)
-    )]
-    [Arguments("'h'", nameof(DiagnosticDescriptors.CommandOptionShadowsConventionalHelpOption))]
-    [Arguments(
-        "\"version\"",
-        nameof(DiagnosticDescriptors.CommandOptionShadowsConventionalVersionOption)
-    )]
-    public void I_can_try_to_bind_an_option_and_get_a_warning_if_it_shadows_a_built_in_option(
-        string identifier,
-        string expectedDiagnosticName
+    [Arguments("\"help\"")]
+    [Arguments("'h'")]
+    public void I_can_try_to_bind_an_option_and_get_a_warning_if_it_shadows_the_built_in_help_option(
+        string identifier
     )
     {
         // Act
@@ -151,35 +143,53 @@ public partial class BindingSpecs
             );
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage($"*{expectedDiagnosticName}*");
+        act.Should()
+            .Throw<Exception>()
+            .WithMessage(
+                $"*{DiagnosticDescriptors.CommandOptionShadowsConventionalHelpOption.Id}*"
+            );
     }
 
     [Test]
-    [Arguments(
-        nameof(ICommandWithHelpOption),
-        nameof(ICommandWithHelpOption.IsHelpRequested),
-        nameof(DiagnosticDescriptors.CommandHelpOptionPropertyMustBeBound)
-    )]
-    [Arguments(
-        nameof(ICommandWithVersionOption),
-        nameof(ICommandWithVersionOption.IsVersionRequested),
-        nameof(DiagnosticDescriptors.CommandVersionOptionPropertyMustBeBound)
-    )]
-    public void I_can_try_to_implement_a_built_in_option_and_get_an_error_if_its_property_is_not_bound(
-        string interfaceName,
-        string propertyName,
-        string expectedDiagnosticName
-    )
+    public void I_can_try_to_bind_an_option_and_get_a_warning_if_it_shadows_the_built_in_version_option()
     {
         // Act
         var act = () =>
             CommandCompiler.Compile(
                 // lang=csharp
-                $$"""
+                """
                 [Command]
-                public partial class Command : ICommand, {{interfaceName}}
+                public partial class Command : ICommand
                 {
-                    public bool {{propertyName}} { get; set; }
+                    [CommandOption("version")]
+                    public bool CustomOption { get; set; }
+
+                    public ValueTask ExecuteAsync(IConsole console) => default;
+                }
+                """,
+                treatWarningsAsErrors: true
+            );
+
+        // Assert
+        act.Should()
+            .Throw<Exception>()
+            .WithMessage(
+                $"*{DiagnosticDescriptors.CommandOptionShadowsConventionalVersionOption.Id}*"
+            );
+    }
+
+    [Test]
+    public void I_can_try_to_implement_the_built_in_help_option_and_get_an_error_if_its_property_is_not_bound()
+    {
+        // Act
+        var act = () =>
+            CommandCompiler.Compile(
+                // lang=csharp
+                """
+                [Command]
+                public partial class Command : ICommand, ICommandWithHelpOption
+                {
+                    public bool IsHelpRequested { get; set; }
 
                     public ValueTask ExecuteAsync(IConsole console) => default;
                 }
@@ -187,7 +197,33 @@ public partial class BindingSpecs
             );
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage($"*{expectedDiagnosticName}*");
+        act.Should()
+            .Throw<Exception>()
+            .WithMessage($"*{DiagnosticDescriptors.CommandHelpOptionPropertyMustBeBound.Id}*");
+    }
+
+    [Test]
+    public void I_can_try_to_implement_the_built_in_version_option_and_get_an_error_if_its_property_is_not_bound()
+    {
+        // Act
+        var act = () =>
+            CommandCompiler.Compile(
+                // lang=csharp
+                """
+                [Command]
+                public partial class Command : ICommand, ICommandWithVersionOption
+                {
+                    public bool IsVersionRequested { get; set; }
+
+                    public ValueTask ExecuteAsync(IConsole console) => default;
+                }
+                """
+            );
+
+        // Assert
+        act.Should()
+            .Throw<Exception>()
+            .WithMessage($"*{DiagnosticDescriptors.CommandVersionOptionPropertyMustBeBound.Id}*");
     }
 
     [Test]

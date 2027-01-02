@@ -76,9 +76,13 @@ public class ApplicationSpecs : SpecsBase
         // Arrange
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
+        var stdOutLines = new List<string>();
+
         // We can't actually attach a debugger, but we can ensure that the process is waiting for one
         void HandleStdOut(string line)
         {
+            stdOutLines.Add(line);
+
             // Kill the process once it writes the output we expect
             if (line.Contains("Attach a debugger to", StringComparison.OrdinalIgnoreCase))
                 cts.Cancel();
@@ -89,16 +93,17 @@ public class ApplicationSpecs : SpecsBase
                 .WithEnvironmentVariables(e => e.Set("CLIFX_DEBUG", "true")) | HandleStdOut;
 
         // Act
-        var act = async () => await cmd.ExecuteAsync(cts.Token);
+        try
+        {
+            await cmd.ExecuteAsync(cts.Token);
+        }
+        catch (OperationCanceledException ex) when (ex.CancellationToken == cts.Token)
+        {
+            // The process never exits on its own while waiting for a debugger, so we have to kill it
+        }
 
         // Assert
-
-        // This means that the process was killed after it wrote the expected output
-        (await act.Should().ThrowAsync<OperationCanceledException>())
-            .Which.CancellationToken.Should()
-            .Be(cts.Token);
-
-        cancellationToken.IsCancellationRequested.Should().BeFalse();
+        stdOutLines.Should().ContainMatch("Attach a debugger to*");
     }
 
     [Test]
