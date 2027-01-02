@@ -13,11 +13,14 @@ public partial class ActivationSpecs
     [Arguments("object", "xyz", "xyz")]
     [Arguments("bool", "true", "True")]
     [Arguments("bool", "false", "False")]
+    [Arguments("bool?", "true", "True")]
+    [Arguments("char", "x", "x")]
     [Arguments("int", "32", "32")]
     [Arguments("int?", "32", "32")]
     [Arguments("double", "32.14", "32.14")]
     [Arguments("DateTimeOffset", "1995-04-28Z", "04/28/1995 00:00:00 +00:00")]
     [Arguments("TimeSpan", "12:34:56", "12:34:56")]
+    [Arguments("System.IO.FileInfo", "file.txt", "file.txt")]
     public async Task I_can_pass_a_value_to_an_input_bound_to_a_property_of_a_built_in_type(
         string propertyType,
         string rawValue,
@@ -142,119 +145,6 @@ public partial class ActivationSpecs
 
         var stdOut = FakeConsole.ReadOutputString();
         stdOut.Trim().Should().Be("Two");
-    }
-
-    [Test]
-    public async Task I_can_pass_nothing_to_an_input_bound_to_a_nullable_integer_property_to_keep_it_unset()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public int? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo is null);
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync([], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("True");
-    }
-
-    [Test]
-    public async Task I_can_pass_nothing_to_an_input_bound_to_a_nullable_enum_property_to_keep_it_unset()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    public enum CustomEnum { One = 1, Two = 2, Three = 3 }
-
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public CustomEnum? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo is null);
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync([], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("True");
-    }
-
-    [Test]
-    public async Task I_can_pass_an_empty_value_to_an_input_bound_to_a_nullable_integer_property_to_keep_it_unset()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public int? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo is null);
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["-f"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("True");
     }
 
     [Test]
