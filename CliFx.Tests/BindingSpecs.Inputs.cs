@@ -68,21 +68,41 @@ public partial class BindingSpecs
     }
 
     [Test]
-    [Arguments("CustomType")]
-    [Arguments("CustomSequenceType")]
-    [Arguments("ISet<string>")]
-    public void I_can_try_to_bind_an_input_and_get_an_error_if_its_property_is_of_an_unsupported_type(
-        string propertyType
-    )
+    public void I_can_try_to_bind_an_input_and_get_an_error_if_its_property_is_of_an_unsupported_type()
     {
         // Act
         var act = () =>
             CommandCompiler.Compile(
                 // lang=csharp
-                $$"""
+                """
                 public class CustomType;
 
-                public class CustomSequenceType : IEnumerable<object>
+                [Command]
+                public partial class Command : ICommand
+                {
+                    [CommandOption('f')]
+                    public CustomType? Foo { get; set; }
+
+                    public ValueTask ExecuteAsync(IConsole console) => default;
+                }
+                """
+            );
+
+        // Assert
+        act.Should()
+            .Throw<Exception>()
+            .WithMessage($"*{DiagnosticDescriptors.CommandInputConverterNotInferrable.Id}*");
+    }
+
+    [Test]
+    public void I_can_try_to_bind_an_input_and_get_an_error_if_its_property_is_of_an_unsupported_sequence_type()
+    {
+        // Act
+        var act = () =>
+            CommandCompiler.Compile(
+                // lang=csharp
+                """
+                public class CustomType : IEnumerable<object>
                 {
                     public IEnumerator<object> GetEnumerator() => Enumerable.Empty<object>().GetEnumerator();
 
@@ -93,7 +113,32 @@ public partial class BindingSpecs
                 public partial class Command : ICommand
                 {
                     [CommandOption('f')]
-                    public {{propertyType}} Foo { get; set; }
+                    public CustomType? Foo { get; set; }
+
+                    public ValueTask ExecuteAsync(IConsole console) => default;
+                }
+                """
+            );
+
+        // Assert
+        act.Should()
+            .Throw<Exception>()
+            .WithMessage($"*{DiagnosticDescriptors.CommandInputConverterNotInferrable.Id}*");
+    }
+
+    [Test]
+    public void I_can_try_to_bind_an_input_and_get_an_error_if_its_property_is_of_an_unsupported_sequence_interface_type()
+    {
+        // Act
+        var act = () =>
+            CommandCompiler.Compile(
+                // lang=csharp
+                """
+                [Command]
+                public partial class Command : ICommand
+                {
+                    [CommandOption('f')]
+                    public ISet<string>? Foo { get; set; }
 
                     public ValueTask ExecuteAsync(IConsole console) => default;
                 }

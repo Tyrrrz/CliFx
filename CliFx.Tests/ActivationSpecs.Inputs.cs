@@ -145,25 +145,19 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    [Arguments("int?")]
-    [Arguments("CustomEnum?")]
-    public async Task I_can_pass_nothing_to_an_input_bound_to_a_nullable_property_to_keep_it_unset(
-        string propertyType
-    )
+    public async Task I_can_pass_nothing_to_an_input_bound_to_a_nullable_integer_property_to_keep_it_unset()
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    $$"""
-                    public enum CustomEnum { One = 1, Two = 2, Three = 3 }
-
+                    """
                     [Command]
                     public partial class Command : ICommand
                     {
                         [CommandOption('f')]
-                        public {{propertyType}} Foo { get; set; }
+                        public int? Foo { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console)
                         {
@@ -188,25 +182,182 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    [Arguments("string value")]
-    [Arguments("string value, IFormatProvider formatProvider")]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_parsable_property(
-        string parseMethodParameters
-    )
+    public async Task I_can_pass_nothing_to_an_input_bound_to_a_nullable_enum_property_to_keep_it_unset()
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    $$"""
+                    """
+                    public enum CustomEnum { One = 1, Two = 2, Three = 3 }
+
+                    [Command]
+                    public partial class Command : ICommand
+                    {
+                        [CommandOption('f')]
+                        public CustomEnum? Foo { get; set; }
+
+                        public ValueTask ExecuteAsync(IConsole console)
+                        {
+                            console.WriteLine(Foo is null);
+                            return default;
+                        }
+                    }
+                    """
+                )
+            )
+            .UseConsole(FakeConsole)
+            .Build();
+
+        // Act
+        var exitCode = await application.RunAsync([], new Dictionary<string, string>());
+
+        // Assert
+        exitCode.Should().Be(0);
+
+        var stdOut = FakeConsole.ReadOutputString();
+        stdOut.Trim().Should().Be("True");
+    }
+
+    [Test]
+    public async Task I_can_pass_an_empty_value_to_an_input_bound_to_a_nullable_integer_property_to_keep_it_unset()
+    {
+        // Arrange
+        var application = new CommandLineApplicationBuilder()
+            .AddCommands(
+                CommandCompiler.Compile(
+                    // lang=csharp
+                    """
+                    [Command]
+                    public partial class Command : ICommand
+                    {
+                        [CommandOption('f')]
+                        public int? Foo { get; set; }
+
+                        public ValueTask ExecuteAsync(IConsole console)
+                        {
+                            console.WriteLine(Foo is null);
+                            return default;
+                        }
+                    }
+                    """
+                )
+            )
+            .UseConsole(FakeConsole)
+            .Build();
+
+        // Act
+        var exitCode = await application.RunAsync(["-f"], new Dictionary<string, string>());
+
+        // Assert
+        exitCode.Should().Be(0);
+
+        var stdOut = FakeConsole.ReadOutputString();
+        stdOut.Trim().Should().Be("True");
+    }
+
+    [Test]
+    public async Task I_can_pass_an_empty_value_to_an_input_bound_to_a_nullable_enum_property_to_keep_it_unset()
+    {
+        // Arrange
+        var application = new CommandLineApplicationBuilder()
+            .AddCommands(
+                CommandCompiler.Compile(
+                    // lang=csharp
+                    """
+                    public enum CustomEnum { One = 1, Two = 2, Three = 3 }
+
+                    [Command]
+                    public partial class Command : ICommand
+                    {
+                        [CommandOption('f')]
+                        public CustomEnum? Foo { get; set; }
+
+                        public ValueTask ExecuteAsync(IConsole console)
+                        {
+                            console.WriteLine(Foo is null);
+                            return default;
+                        }
+                    }
+                    """
+                )
+            )
+            .UseConsole(FakeConsole)
+            .Build();
+
+        // Act
+        var exitCode = await application.RunAsync(["-f"], new Dictionary<string, string>());
+
+        // Assert
+        exitCode.Should().Be(0);
+
+        var stdOut = FakeConsole.ReadOutputString();
+        stdOut.Trim().Should().Be("True");
+    }
+
+    [Test]
+    public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_parsable_property()
+    {
+        // Arrange
+        var application = new CommandLineApplicationBuilder()
+            .AddCommands(
+                CommandCompiler.Compile(
+                    // lang=csharp
+                    """
                     public class CustomType
                     {
                         public string Value { get; }
 
                         private CustomType(string value) => Value = value;
 
-                        public static CustomType Parse({{parseMethodParameters}}) => new CustomType(value);
+                        public static CustomType Parse(string value) => new CustomType(value);
+                    }
+
+                    [Command]
+                    public partial class Command : ICommand
+                    {
+                        [CommandOption('f')]
+                        public CustomType? Foo { get; set; }
+
+                        public ValueTask ExecuteAsync(IConsole console)
+                        {
+                            console.WriteLine(Foo.Value);
+                            return default;
+                        }
+                    }
+                    """
+                )
+            )
+            .UseConsole(FakeConsole)
+            .Build();
+
+        // Act
+        var exitCode = await application.RunAsync(["-f", "xyz"], new Dictionary<string, string>());
+
+        // Assert
+        exitCode.Should().Be(0);
+
+        var stdOut = FakeConsole.ReadOutputString();
+        stdOut.Trim().Should().Be("xyz");
+    }
+
+    [Test]
+    public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_parsable_property_with_a_format_provider()
+    {
+        // Arrange
+        var application = new CommandLineApplicationBuilder()
+            .AddCommands(
+                CommandCompiler.Compile(
+                    // lang=csharp
+                    """
+                    public class CustomType
+                    {
+                        public string Value { get; }
+
+                        private CustomType(string value) => Value = value;
+
+                        public static CustomType Parse(string value, IFormatProvider formatProvider) => new CustomType(value);
                     }
 
                     [Command]
@@ -282,14 +433,24 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    [Arguments("string[]")]
-    [Arguments("IReadOnlyList<string>")]
-    [Arguments("ICollection<string>")]
-    [Arguments("List<string>")]
-    [Arguments("int[]")]
-    [Arguments("IReadOnlyList<int>")]
+    [Arguments("string[]", new[] { "one", "two", "three" }, new[] { "one", "two", "three" })]
+    [Arguments(
+        "IReadOnlyList<string>",
+        new[] { "one", "two", "three" },
+        new[] { "one", "two", "three" }
+    )]
+    [Arguments(
+        "ICollection<string>",
+        new[] { "one", "two", "three" },
+        new[] { "one", "two", "three" }
+    )]
+    [Arguments("List<string>", new[] { "one", "two", "three" }, new[] { "one", "two", "three" })]
+    [Arguments("int[]", new[] { "01", "13", "27" }, new[] { "1", "13", "27" })]
+    [Arguments("IReadOnlyList<int>", new[] { "01", "13", "27" }, new[] { "1", "13", "27" })]
     public async Task I_can_pass_values_to_an_input_bound_to_a_sequence_based_property(
-        string propertyType
+        string propertyType,
+        string[] rawValues,
+        string[] expectedOutputLines
     )
     {
         // Arrange
@@ -319,7 +480,7 @@ public partial class ActivationSpecs
 
         // Act
         var exitCode = await application.RunAsync(
-            ["-f", "1", "13", "27"],
+            ["-f", .. rawValues],
             new Dictionary<string, string>()
         );
 
@@ -327,7 +488,7 @@ public partial class ActivationSpecs
         exitCode.Should().Be(0);
 
         var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("1", "13", "27");
+        stdOut.Should().ConsistOfLines(expectedOutputLines);
     }
 
     [Test]
