@@ -9,23 +9,36 @@ namespace CliFx.Tests;
 public partial class ActivationSpecs
 {
     [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_property()
+    [Arguments("string", "xyz", "xyz")]
+    [Arguments("object", "xyz", "xyz")]
+    [Arguments("bool", "true", "True")]
+    [Arguments("bool", "false", "False")]
+    [Arguments("int", "32", "32")]
+    [Arguments("int?", "32", "32")]
+    [Arguments("double", "32.14", "32.14")]
+    [Arguments("DateTimeOffset", "1995-04-28Z", "04/28/1995 00:00:00 +00:00")]
+    [Arguments("TimeSpan", "12:34:56", "12:34:56")]
+    public async Task I_can_pass_a_value_to_an_input_bound_to_a_property_of_a_built_in_type(
+        string propertyType,
+        string rawValue,
+        string expectedOutput
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    """
+                    $$"""
                     [Command]
                     public partial class Command : ICommand
                     {
                         [CommandOption('f')]
-                        public string? Foo { get; set; }
+                        public {{propertyType}} Foo { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console)
                         {
-                            console.WriteLine(Foo);
+                            console.WriteLine(Convert.ToString(Foo, CultureInfo.InvariantCulture));
                             return default;
                         }
                     }
@@ -36,54 +49,20 @@ public partial class ActivationSpecs
             .Build();
 
         // Act
-        var exitCode = await application.RunAsync(["-f", "xyz"], new Dictionary<string, string>());
+        var exitCode = await application.RunAsync(
+            ["-f", rawValue],
+            new Dictionary<string, string>()
+        );
 
         // Assert
         exitCode.Should().Be(0);
 
         var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("xyz");
+        stdOut.Trim().Should().Be(expectedOutput);
     }
 
     [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_an_object_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public object? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo);
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["-f", "xyz"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("xyz");
-    }
-
-    [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_boolean_property()
+    public async Task I_can_pass_an_empty_value_to_an_input_bound_to_a_boolean_property_to_set_it_to_true()
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -97,18 +76,9 @@ public partial class ActivationSpecs
                         [CommandOption('f')]
                         public bool Foo { get; set; }
 
-                        [CommandOption('b')]
-                        public bool Bar { get; set; }
-
-                        [CommandOption('c')]
-                        public bool Baz { get; set; }
-
                         public ValueTask ExecuteAsync(IConsole console)
                         {
-                            console.WriteLine("Foo = " + Foo);
-                            console.WriteLine("Bar = " + Bar);
-                            console.WriteLine("Baz = " + Baz);
-
+                            console.WriteLine(Foo);
                             return default;
                         }
                     }
@@ -119,32 +89,35 @@ public partial class ActivationSpecs
             .Build();
 
         // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "true", "-b", "false", "-c"],
-            new Dictionary<string, string>()
-        );
+        var exitCode = await application.RunAsync(["-f"], new Dictionary<string, string>());
 
         // Assert
         exitCode.Should().Be(0);
 
         var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("Foo = True", "Bar = False", "Baz = True");
+        stdOut.Trim().Should().Be("True");
     }
 
     [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_an_integer_property()
+    [MatrixDataSource]
+    public async Task I_can_pass_a_value_to_an_input_bound_to_an_enum_property(
+        [Matrix("CustomEnum", "CustomEnum?")] string propertyType,
+        [Matrix("two", "2")] string rawValue
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    """
+                    $$"""
+                    public enum CustomEnum { One = 1, Two = 2, Three = 3 }
+
                     [Command]
                     public partial class Command : ICommand
                     {
                         [CommandOption('f')]
-                        public int Foo { get; set; }
+                        public {{propertyType}} Foo { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console)
                         {
@@ -159,45 +132,8 @@ public partial class ActivationSpecs
             .Build();
 
         // Act
-        var exitCode = await application.RunAsync(["-f", "32"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("32");
-    }
-
-    [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_double_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public double Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo.ToString(CultureInfo.InvariantCulture));
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
         var exitCode = await application.RunAsync(
-            ["-f", "32.14"],
+            ["-f", rawValue],
             new Dictionary<string, string>()
         );
 
@@ -205,114 +141,33 @@ public partial class ActivationSpecs
         exitCode.Should().Be(0);
 
         var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("32.14");
+        stdOut.Trim().Should().Be("Two");
     }
 
     [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_DateTimeOffset_property()
+    [Arguments("int?")]
+    [Arguments("CustomEnum?")]
+    public async Task I_can_pass_nothing_to_an_input_bound_to_a_nullable_property_to_keep_it_unset(
+        string propertyType
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public DateTimeOffset Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo.ToString("u", CultureInfo.InvariantCulture));
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "1995-04-28Z"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("1995-04-28 00:00:00Z");
-    }
-
-    [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_TimeSpan_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public TimeSpan Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine(Foo.ToString(null, CultureInfo.InvariantCulture));
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "12:34:56"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Trim().Should().Be("12:34:56");
-    }
-
-    [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_an_enum_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
+                    $$"""
                     public enum CustomEnum { One = 1, Two = 2, Three = 3 }
 
                     [Command]
                     public partial class Command : ICommand
                     {
                         [CommandOption('f')]
-                        public CustomEnum Foo { get; set; }
-
-                        [CommandOption('b')]
-                        public CustomEnum Bar { get; set; }
+                        public {{propertyType}} Foo { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console)
                         {
-                            console.WriteLine("Foo = " + (int) Foo);
-                            console.WriteLine("Bar = " + (int) Bar);
-
+                            console.WriteLine(Foo is null);
                             return default;
                         }
                     }
@@ -323,147 +178,46 @@ public partial class ActivationSpecs
             .Build();
 
         // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "two", "-b", "2"],
-            new Dictionary<string, string>()
-        );
+        var exitCode = await application.RunAsync([], new Dictionary<string, string>());
 
         // Assert
         exitCode.Should().Be(0);
 
         var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("Foo = 2", "Bar = 2");
+        stdOut.Trim().Should().Be("True");
     }
 
     [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_nullable_integer_property()
+    [Arguments("string value")]
+    [Arguments("string value, IFormatProvider formatProvider")]
+    public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_parsable_property(
+        string parseMethodParameters
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public int? Foo { get; set; }
-
-                        [CommandOption('b')]
-                        public int? Bar { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine("Foo = " + Foo);
-                            console.WriteLine("Bar = " + Bar);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["-b", "123"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("Foo = ", "Bar = 123");
-    }
-
-    [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_nullable_enum_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    public enum CustomEnum { One = 1, Two = 2, Three = 3 }
-
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public CustomEnum? Foo { get; set; }
-
-                        [CommandOption('b')]
-                        public CustomEnum? Bar { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            console.WriteLine("Foo = " + (int?) Foo);
-                            console.WriteLine("Bar = " + (int?) Bar);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["-b", "two"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("Foo = ", "Bar = 2");
-    }
-
-    [Test]
-    public async Task I_can_pass_a_value_to_an_input_bound_to_a_string_parsable_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    public class CustomTypeA
+                    $$"""
+                    public class CustomType
                     {
                         public string Value { get; }
 
-                        private CustomTypeA(string value) => Value = value;
+                        private CustomType(string value) => Value = value;
 
-                        public static CustomTypeA Parse(string value) =>
-                            new CustomTypeA(value);
-                    }
-
-                    public class CustomTypeB
-                    {
-                        public string Value { get; }
-
-                        private CustomTypeB(string value) => Value = value;
-
-                        public static CustomTypeB Parse(string value, IFormatProvider formatProvider) =>
-                            new CustomTypeB(value);
+                        public static CustomType Parse({{parseMethodParameters}}) => new CustomType(value);
                     }
 
                     [Command]
                     public partial class Command : ICommand
                     {
                         [CommandOption('f')]
-                        public CustomTypeA? Foo { get; set; }
-
-                        [CommandOption('b')]
-                        public CustomTypeB? Bar { get; set; }
+                        public CustomType? Foo { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console)
                         {
-                            console.WriteLine("Foo = " + Foo.Value);
-                            console.WriteLine("Bar = " + Bar.Value);
-
+                            console.WriteLine(Foo.Value);
                             return default;
                         }
                     }
@@ -474,16 +228,13 @@ public partial class ActivationSpecs
             .Build();
 
         // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "hello", "-b", "world"],
-            new Dictionary<string, string>()
-        );
+        var exitCode = await application.RunAsync(["-f", "xyz"], new Dictionary<string, string>());
 
         // Assert
         exitCode.Should().Be(0);
 
         var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("Foo = hello", "Bar = world");
+        stdOut.Trim().Should().Be("xyz");
     }
 
     [Test]
@@ -531,235 +282,32 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_pass_values_to_an_input_bound_to_a_string_array_property()
+    [Arguments("string[]")]
+    [Arguments("IReadOnlyList<string>")]
+    [Arguments("ICollection<string>")]
+    [Arguments("List<string>")]
+    [Arguments("int[]")]
+    [Arguments("IReadOnlyList<int>")]
+    public async Task I_can_pass_values_to_an_input_bound_to_a_sequence_based_property(
+        string propertyType
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    """
+                    $$"""
                     [Command]
                     public partial class Command : ICommand
                     {
                         [CommandOption('f')]
-                        public string[]? Foo { get; set; }
+                        public {{propertyType}} Foo { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console)
                         {
                             foreach (var i in Foo)
                                 console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "one", "two", "three"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("one", "two", "three");
-    }
-
-    [Test]
-    public async Task I_can_pass_values_to_an_input_bound_to_a_read_only_list_of_strings_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public IReadOnlyList<string>? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "one", "two", "three"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("one", "two", "three");
-    }
-
-    [Test]
-    public async Task I_can_pass_values_to_an_input_bound_to_a_collection_of_strings_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public ICollection<string>? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "one", "two", "three"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("one", "two", "three");
-    }
-
-    [Test]
-    public async Task I_can_pass_values_to_an_input_bound_to_a_string_list_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public List<string>? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "one", "two", "three"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("one", "two", "three");
-    }
-
-    [Test]
-    public async Task I_can_pass_values_to_an_input_bound_to_an_integer_array_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public int[]? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
-                            return default;
-                        }
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["-f", "1", "13", "27"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().ConsistOfLines("1", "13", "27");
-    }
-
-    [Test]
-    public async Task I_can_pass_values_to_an_input_bound_to_a_read_only_list_of_integers_property()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandOption('f')]
-                        public IReadOnlyList<int>? Foo { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console)
-                        {
-                            foreach (var i in Foo)
-                                console.WriteLine(i);
-
                             return default;
                         }
                     }
@@ -829,7 +377,7 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_try_to_pass_an_invalid_value_to_an_input_and_get_an_error()
+    public async Task I_can_try_to_pass_a_value_to_an_input_and_get_an_error_if_conversion_fails()
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -865,7 +413,7 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_try_to_pass_a_value_to_an_input_bound_to_a_property_with_a_custom_validator_and_get_an_error_if_validation_fails()
+    public async Task I_can_try_to_pass_a_value_to_an_input_and_get_an_error_if_validation_fails()
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()

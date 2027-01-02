@@ -17,9 +17,9 @@ public class ApplicationSpecs : SpecsBase
     public async Task I_can_create_an_application_with_the_default_configuration()
     {
         // Act
-        var app = new CommandLineApplicationBuilder().AddCommandsFromThisAssembly().Build();
+        var application = new CommandLineApplicationBuilder().AddCommandsFromThisAssembly().Build();
 
-        var exitCode = await app.RunAsync([], new Dictionary<string, string>());
+        var exitCode = await application.RunAsync([], new Dictionary<string, string>());
 
         // Assert
         exitCode.Should().Be(0);
@@ -29,7 +29,7 @@ public class ApplicationSpecs : SpecsBase
     public async Task I_can_create_an_application_with_a_custom_configuration()
     {
         // Act
-        var app = new CommandLineApplicationBuilder()
+        var application = new CommandLineApplicationBuilder()
             .SetTitle("My App")
             .SetVersion("1.0.0")
             .SetDescription("This is my app.")
@@ -42,7 +42,7 @@ public class ApplicationSpecs : SpecsBase
             .UseTypeInstantiator(new DefaultTypeInstantiator())
             .Build();
 
-        var exitCode = await app.RunAsync([], new Dictionary<string, string>());
+        var exitCode = await application.RunAsync([], new Dictionary<string, string>());
 
         // Assert
         exitCode.Should().Be(0);
@@ -74,7 +74,7 @@ public class ApplicationSpecs : SpecsBase
     )
     {
         // Arrange
-        using var cts = new CancellationTokenSource();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
         // We can't actually attach a debugger, but we can ensure that the process is waiting for one
         void HandleStdOut(string line)
@@ -84,19 +84,21 @@ public class ApplicationSpecs : SpecsBase
                 cts.Cancel();
         }
 
-        var command =
+        var cmd =
             Cli.Wrap(Dummy.Program.FilePath)
                 .WithEnvironmentVariables(e => e.Set("CLIFX_DEBUG", "true")) | HandleStdOut;
 
-        // Act & assert
-        try
-        {
-            await command.ExecuteAsync(cts.Token);
-        }
-        catch (OperationCanceledException ex) when (ex.CancellationToken == cts.Token)
-        {
-            // This means that the process was killed after it wrote the expected output
-        }
+        // Act
+        var act = async () => await cmd.ExecuteAsync(cts.Token);
+
+        // Assert
+
+        // This means that the process was killed after it wrote the expected output
+        (await act.Should().ThrowAsync<OperationCanceledException>())
+            .Which.CancellationToken.Should()
+            .Be(cts.Token);
+
+        cancellationToken.IsCancellationRequested.Should().BeFalse();
     }
 
     [Test]

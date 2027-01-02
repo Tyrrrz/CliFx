@@ -10,9 +10,13 @@ public partial class CancellationTestCommand : ICommand
 {
     public async ValueTask ExecuteAsync(IConsole console)
     {
+        var cancellationToken = console.RegisterCancellationHandler();
+
         try
         {
-            await Task.Delay(TimeSpan.FromSeconds(3), console.RegisterCancellationHandler());
+            console.WriteLine("Started.");
+
+            await Task.Delay(TimeSpan.FromSeconds(20), cancellationToken);
 
             console.WriteLine("Completed.");
         }

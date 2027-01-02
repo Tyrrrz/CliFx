@@ -245,14 +245,18 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_try_to_pass_nothing_to_a_required_parameter_and_get_an_error()
+    [Arguments("string")]
+    [Arguments("IReadOnlyList<string>")]
+    public async Task I_can_try_to_pass_nothing_to_a_parameter_and_get_an_error_if_it_is_required(
+        string propertyType
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    """
+                    $$"""
                     [Command]
                     public partial class Command : ICommand
                     {
@@ -260,7 +264,7 @@ public partial class ActivationSpecs
                         public required string Foo { get; set; }
 
                         [CommandParameter(1)]
-                        public required string Bar { get; set; }
+                        public required {{propertyType}} Bar { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console) => default;
                     }
@@ -281,43 +285,7 @@ public partial class ActivationSpecs
     }
 
     [Test]
-    public async Task I_can_try_to_pass_nothing_to_a_required_sequence_based_parameter_and_get_an_error()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandParameter(0)]
-                        public required string Foo { get; set; }
-
-                        [CommandParameter(1)]
-                        public required IReadOnlyList<string> Bar { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console) => default;
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["one"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().NotBe(0);
-
-        var stdErr = FakeConsole.ReadErrorString();
-        stdErr.Should().Contain("Missing required parameter(s)");
-    }
-
-    [Test]
-    public async Task I_can_try_to_pass_too_many_values_to_parameters_and_get_an_error()
+    public async Task I_can_try_to_pass_values_to_parameters_and_get_an_error_if_there_are_too_many()
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()

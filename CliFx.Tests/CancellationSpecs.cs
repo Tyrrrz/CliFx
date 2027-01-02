@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AwesomeAssertions;
@@ -18,35 +17,48 @@ public class CancellationSpecs : SpecsBase
         // Arrange
         using var cts = new CancellationTokenSource();
 
-        var stdOutBuffer = new StringBuilder();
+        var readyTcs = new TaskCompletionSource();
+        var stdOutLines = new List<string>();
 
-        var command =
+        var cmd =
             Cli.Wrap(Dummy.Program.FilePath).WithArguments("cancel-test")
-            | PipeTarget.ToStringBuilder(stdOutBuffer);
+            | PipeTarget.ToDelegate(line =>
+            {
+                stdOutLines.Add(line);
 
-        // Schedule graceful cancellation before starting execution.
-        // We use a fixed delay instead of waiting for stdout/stderr
-        // triggers because the output may be buffered.
-        // https://github.com/Tyrrrz/CliFx/pull/180
-        cts.CancelAfter(TimeSpan.FromSeconds(1));
+                if (line.Contains("Started.", StringComparison.OrdinalIgnoreCase))
+                    readyTcs.TrySetResult();
+            });
 
         // Act
-        var act = async () =>
-            await command.ExecuteAsync(
-                // Forceful cancellation (not required because we have a timeout)
-                CancellationToken.None,
-                // Graceful cancellation
-                cts.Token
-            );
+        var task = cmd.ExecuteAsync(
+            // Forceful cancellation
+            cancellationToken,
+            // Graceful cancellation
+            cts.Token
+        );
+
+        // Wait for the command to register its cancellation handler before sending the signal.
+        // Otherwise, the process would be terminated without handling it.
+        await readyTcs.Task.WaitAsync(cancellationToken);
+        await cts.CancelAsync();
+
+        var act = async () => await task;
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        (await act.Should().ThrowAsync<OperationCanceledException>())
+            .Which.CancellationToken.Should()
+            .Be(cts.Token);
 
-        stdOutBuffer.ToString().Trim().Should().ConsistOfLines("Cancelled.");
+        stdOutLines.Should().Equal("Started.", "Cancelled.");
     }
 
     [Test]
-    public async Task I_can_listen_to_the_interrupt_signal_when_running_against_a_fake_console()
+    [Arguments("00:00:00")]
+    [Arguments("00:00:00.2")]
+    public async Task I_can_listen_to_the_interrupt_signal_when_running_against_a_fake_console(
+        TimeSpan delay
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -83,7 +95,7 @@ public class CancellationSpecs : SpecsBase
             .UseConsole(FakeConsole)
             .Build();
 
-        FakeConsole.RequestCancellation(TimeSpan.FromSeconds(0.2));
+        FakeConsole.RequestCancellation(delay);
 
         // Act
         var exitCode = await application.RunAsync([], new Dictionary<string, string>());

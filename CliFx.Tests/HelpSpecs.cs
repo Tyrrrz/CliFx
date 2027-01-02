@@ -92,7 +92,12 @@ public class HelpSpecs : SpecsBase
     }
 
     [Test]
-    public async Task I_can_request_help_for_a_specific_named_command_by_passing_its_name_and_the_conventional_help_option()
+    [Arguments("cmd", "Description of a named command.")]
+    [Arguments("cmd child", "Description of a named child command.")]
+    public async Task I_can_request_help_for_a_specific_command_by_passing_its_name_and_the_conventional_help_option(
+        string commandName,
+        string expectedDescription
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
@@ -112,51 +117,6 @@ public class HelpSpecs : SpecsBase
                         public ValueTask ExecuteAsync(IConsole console) => default;
                     }
 
-                    [Command("cmd child")]
-                    public partial class NamedChildCommand : ICommand
-                    {
-                        public ValueTask ExecuteAsync(IConsole console) => default;
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(
-            ["cmd", "--help"],
-            new Dictionary<string, string>()
-        );
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().Contain("Description of a named command.");
-    }
-
-    [Test]
-    public async Task I_can_request_help_for_a_specific_nested_named_command_by_passing_its_name_and_the_conventional_help_option()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    [Command]
-                    public partial class DefaultCommand : ICommand
-                    {
-                        public ValueTask ExecuteAsync(IConsole console) => default;
-                    }
-
-                    [Command("cmd")]
-                    public partial class NamedCommand : ICommand
-                    {
-                        public ValueTask ExecuteAsync(IConsole console) => default;
-                    }
-
                     [Command("cmd child", Description = "Description of a named child command.")]
                     public partial class NamedChildCommand : ICommand
                     {
@@ -170,7 +130,7 @@ public class HelpSpecs : SpecsBase
 
         // Act
         var exitCode = await application.RunAsync(
-            ["cmd", "sub", "--help"],
+            [.. commandName.Split(' '), "--help"],
             new Dictionary<string, string>()
         );
 
@@ -178,7 +138,8 @@ public class HelpSpecs : SpecsBase
         exitCode.Should().Be(0);
 
         var stdOut = FakeConsole.ReadOutputString();
-        stdOut.Should().Contain("Description of a named child command.");
+        // Parent commands also list descriptions of their children, but only after the options section
+        stdOut.Should().ContainAllInOrder("DESCRIPTION", expectedDescription, "OPTIONS");
     }
 
     [Test]
@@ -603,77 +564,28 @@ public class HelpSpecs : SpecsBase
     }
 
     [Test]
-    public async Task I_can_request_help_to_see_the_list_of_valid_values_for_inputs_bound_to_enum_properties()
+    [Arguments("CustomEnum")]
+    [Arguments("CustomEnum?")]
+    public async Task I_can_request_help_to_see_the_list_of_valid_values_for_inputs_bound_to_enum_properties(
+        string propertyType
+    )
     {
         // Arrange
         var application = new CommandLineApplicationBuilder()
             .AddCommands(
                 CommandCompiler.Compile(
                     // lang=csharp
-                    """
+                    $$"""
                     public enum CustomEnum { One, Two, Three }
 
                     [Command]
                     public partial class Command : ICommand
                     {
                         [CommandParameter(0)]
-                        public CustomEnum Foo { get; set; }
+                        public {{propertyType}} Foo { get; set; }
 
                         [CommandOption("bar")]
-                        public CustomEnum Bar { get; set; }
-
-                        public ValueTask ExecuteAsync(IConsole console) => default;
-                    }
-                    """
-                )
-            )
-            .UseConsole(FakeConsole)
-            .Build();
-
-        // Act
-        var exitCode = await application.RunAsync(["--help"], new Dictionary<string, string>());
-
-        // Assert
-        exitCode.Should().Be(0);
-
-        var stdOut = FakeConsole.ReadOutputString();
-        stdOut
-            .Should()
-            .ContainAllInOrder(
-                "PARAMETERS",
-                "foo",
-                "Choices:",
-                "One",
-                "Two",
-                "Three",
-                "OPTIONS",
-                "--bar",
-                "Choices:",
-                "One",
-                "Two",
-                "Three"
-            );
-    }
-
-    [Test]
-    public async Task I_can_request_help_to_see_the_list_of_valid_values_for_inputs_bound_to_nullable_enum_properties()
-    {
-        // Arrange
-        var application = new CommandLineApplicationBuilder()
-            .AddCommands(
-                CommandCompiler.Compile(
-                    // lang=csharp
-                    """
-                    public enum CustomEnum { One, Two, Three }
-
-                    [Command]
-                    public partial class Command : ICommand
-                    {
-                        [CommandParameter(0)]
-                        public CustomEnum? Foo { get; set; }
-
-                        [CommandOption("bar")]
-                        public CustomEnum? Bar { get; set; }
+                        public {{propertyType}} Bar { get; set; }
 
                         public ValueTask ExecuteAsync(IConsole console) => default;
                     }

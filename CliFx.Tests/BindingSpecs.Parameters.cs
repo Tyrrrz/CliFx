@@ -8,7 +8,7 @@ namespace CliFx.Tests;
 public partial class BindingSpecs
 {
     [Test]
-    public void I_can_try_to_bind_two_parameters_with_the_same_order_and_get_an_error()
+    public void I_can_try_to_bind_multiple_parameters_and_get_an_error_if_they_have_the_same_order()
     {
         // Act
         var act = () =>
@@ -36,7 +36,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_a_parameter_with_an_empty_name_and_get_an_error()
+    public void I_can_try_to_bind_a_parameter_and_get_an_error_if_its_name_is_empty()
     {
         // Act
         var act = () =>
@@ -61,7 +61,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_two_parameters_with_the_same_name_and_get_an_error()
+    public void I_can_try_to_bind_multiple_parameters_and_get_an_error_if_they_have_the_same_name()
     {
         // Act
         var act = () =>
@@ -89,7 +89,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_a_non_required_parameter_that_is_not_last_by_order_and_get_an_error()
+    public void I_can_try_to_bind_a_non_required_parameter_and_get_an_error_if_it_is_not_last_by_order()
     {
         // Act
         var act = () =>
@@ -119,7 +119,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_a_sequence_based_parameter_that_is_not_last_by_order_and_get_an_error()
+    public void I_can_try_to_bind_a_sequence_based_parameter_and_get_an_error_if_it_is_not_last_by_order()
     {
         // Act
         var act = () =>
@@ -149,7 +149,7 @@ public partial class BindingSpecs
     }
 
     [Test]
-    public void I_can_try_to_bind_a_parameter_to_a_non_enumerable_property_that_is_not_last_by_order_but_uses_a_sequence_converter_and_get_an_error()
+    public void I_can_try_to_bind_a_parameter_with_a_sequence_converter_and_get_an_error_if_it_is_not_last_by_order()
     {
         // Act
         var act = () =>
